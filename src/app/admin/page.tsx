@@ -11,17 +11,9 @@ import CalendarGrid, {
   AdminBookingWithRelations,
   StaffWithSchedules,
 } from "@/components/admin/CalendarGrid";
-import {
-  AlertCircle,
-  Calendar,
-  X,
-  Phone,
-  User,
-  Clock,
-  Scissors,
-  CheckCircle2,
-} from "lucide-react";
-import { formatVND, formatDuration } from "@/lib/utils";
+import WalkInModal from "@/components/admin/WalkInModal";
+import BookingDetailModal from "@/components/admin/BookingDetailModal";
+import { AlertCircle, Calendar } from "lucide-react";
 
 export default function AdminCalendarPage() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -35,7 +27,8 @@ export default function AdminCalendarPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Selected booking for Quick Detail Drawer/Modal
+  // Modal states
+  const [isWalkInModalOpen, setIsWalkInModalOpen] = useState(false);
   const [activeBooking, setActiveBooking] =
     useState<AdminBookingWithRelations | null>(null);
 
@@ -112,7 +105,7 @@ export default function AdminCalendarPage() {
       {/* KPI Metrics Summary */}
       <CalendarMetrics summary={summary} isLoading={isLoading && !summary} />
 
-      {/* Calendar Header with Controls & Filters */}
+      {/* Calendar Header with Controls & Filters & WalkIn Button */}
       <CalendarHeader
         selectedDate={selectedDate}
         onSelectDate={setSelectedDate}
@@ -122,6 +115,7 @@ export default function AdminCalendarPage() {
         selectedStatus={selectedStatus}
         onSelectStatus={setSelectedStatus}
         onRefresh={fetchBookings}
+        onOpenWalkInModal={() => setIsWalkInModalOpen(true)}
         isLoading={isLoading}
       />
 
@@ -147,131 +141,23 @@ export default function AdminCalendarPage() {
         isLoading={isLoading}
       />
 
-      {/* Quick Booking Preview Modal */}
-      {activeBooking && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 border border-slate-200 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Chi tiết Lịch hẹn
-                </span>
-                <h3 className="font-black text-slate-900 text-lg">
-                  #{activeBooking.id.substring(0, 8).toUpperCase()}
-                </h3>
-              </div>
-              <button
-                onClick={() => setActiveBooking(null)}
-                className="p-2 rounded-2xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {/* Modal 1: Walk-In Quick Dispatch */}
+      <WalkInModal
+        isOpen={isWalkInModalOpen}
+        onClose={() => setIsWalkInModalOpen(false)}
+        onSuccess={fetchBookings}
+        staffList={staffList}
+        selectedDate={selectedDate}
+      />
 
-            {/* Details */}
-            <div className="space-y-4">
-              {/* Customer */}
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold shrink-0">
-                  <User className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm">
-                    {activeBooking.customerName}
-                  </h4>
-                  <p className="text-xs text-slate-500 flex items-center gap-1 font-semibold">
-                    <Phone className="w-3.5 h-3.5" />
-                    {activeBooking.customerPhone}
-                  </p>
-                </div>
-              </div>
-
-              {/* Timing & Staff */}
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-slate-400 font-medium block mb-1">
-                    Thời gian
-                  </span>
-                  <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-slate-500" />
-                    {format(new Date(activeBooking.startTime), "HH:mm")} -{" "}
-                    {format(new Date(activeBooking.endTime), "HH:mm")}
-                  </div>
-                  <span className="text-slate-400 text-[11px] block mt-0.5">
-                    ({formatDuration(activeBooking.totalDurationMins)})
-                  </span>
-                </div>
-
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-slate-400 font-medium block mb-1">
-                    Chuyên viên
-                  </span>
-                  <div className="font-bold text-slate-800 truncate">
-                    {activeBooking.staff?.name || "Chưa gán"}
-                  </div>
-                  <span className="text-slate-400 text-[11px] block mt-0.5 truncate">
-                    {activeBooking.staff?.role || "Kỹ thuật viên"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Services List */}
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 font-medium text-xs block mb-2">
-                  Dịch vụ đã chọn
-                </span>
-                <div className="space-y-1.5">
-                  {activeBooking.bookingServices.map((bs) => (
-                    <div
-                      key={bs.id}
-                      className="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-none"
-                    >
-                      <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                        <Scissors className="w-3.5 h-3.5 text-slate-400" />
-                        {bs.service.name}
-                      </div>
-                      <span className="font-bold text-indigo-700">
-                        {formatVND(bs.priceAtBooking)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Total Price & Status */}
-              <div className="flex items-center justify-between pt-2">
-                <div>
-                  <span className="text-xs text-slate-400 block font-medium">
-                    Tổng chi phí
-                  </span>
-                  <span className="text-xl font-black text-indigo-700">
-                    {formatVND(activeBooking.totalPrice)}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="text-xs text-slate-400 block font-medium mb-0.5">
-                    Trạng thái
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    {activeBooking.status}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Footer close */}
-            <div className="mt-6 pt-4 border-t border-slate-100 flex justify-end">
-              <button
-                onClick={() => setActiveBooking(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal 2: Full Booking Detail & Status Transitions & Reschedule */}
+      <BookingDetailModal
+        isOpen={activeBooking !== null}
+        booking={activeBooking}
+        staffList={staffList}
+        onClose={() => setActiveBooking(null)}
+        onSuccess={fetchBookings}
+      />
     </div>
   );
 }

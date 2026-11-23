@@ -10,6 +10,7 @@ import {
   RotateCw,
   Filter,
   UserCheck,
+  PlusCircle,
 } from "lucide-react";
 import { Staff } from "@prisma/client";
 
@@ -22,6 +23,7 @@ interface CalendarHeaderProps {
   selectedStatus: string | null;
   onSelectStatus: (status: string | null) => void;
   onRefresh: () => void;
+  onOpenWalkInModal?: () => void;
   isLoading: boolean;
 }
 
@@ -44,6 +46,7 @@ export default function CalendarHeader({
   selectedStatus,
   onSelectStatus,
   onRefresh,
+  onOpenWalkInModal,
   isLoading,
 }: CalendarHeaderProps) {
   const isSelectedDateToday = isToday(selectedDate);
@@ -162,6 +165,17 @@ export default function CalendarHeader({
               className={`w-4 h-4 ${isLoading ? "animate-spin text-indigo-600" : ""}`}
             />
           </button>
+
+          {/* Walk-in Button */}
+          {onOpenWalkInModal && (
+            <button
+              onClick={onOpenWalkInModal}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm shadow-indigo-600/25 active:scale-95"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>+ Thêm Walk-in</span>
+            </button>
+          )}
         </div>
       </div>
     </div>
