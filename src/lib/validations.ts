@@ -103,6 +103,22 @@ export const updateStaffSchedulesSchema = z.object({
 
 export type UpdateStaffSchedulesInput = z.infer<typeof updateStaffSchedulesSchema>;
 
+export const updateBookingDetailsSchema = z.object({
+  staffId: z.string().optional(),
+  startTime: z
+    .string()
+    .optional()
+    .refine((val) => !val || !isNaN(Date.parse(val)), "Thời gian bắt đầu không hợp lệ"),
+  customerName: z.string().min(2, "Tên khách tối thiểu 2 ký tự").max(100).optional(),
+  customerPhone: z.string().regex(phoneRegex, "Số điện thoại không hợp lệ").optional(),
+  customerNote: z.string().max(500).optional().nullable(),
+  status: z
+    .enum(["PENDING", "CONFIRMED", "CHECKED_IN", "COMPLETED", "CANCELLED", "NO_SHOW"])
+    .optional(),
+});
+
+export type UpdateBookingDetailsInput = z.infer<typeof updateBookingDetailsSchema>;
+
 export const walkInBookingSchema = z.object({
   customerName: z.string().default("Khách vãng lai"),
   customerPhone: z.string().optional().default("0000000000"),
