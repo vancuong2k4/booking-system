@@ -312,3 +312,27 @@ Một khung giờ ứng viên $[Start_A, End_A]$ của nhân viên $E$ vào ngà
   - **Nhân viên nghỉ ca (Off-day Overlay):** Hiển thị màn che xám khi thợ không có ca làm việc vào ngày được chọn.
   - **Chỉ báo Thời gian thực (Current Time Red Line):** Vạch ngang đỏ tự động hiển thị mốc giờ hiện tại khi đang xem ngày hôm nay.
   - **Modal xem nhanh lịch hẹn:** Bấm vào bất kỳ khối booking nào để xem chi tiết đầy đủ của đơn đặt lịch.
+
+---
+
+## 9. VẬN HÀNH TẠI QUẦY: WALK-IN MODAL & CHI TIẾT LỊCH HẸN (TASK 4.2)
+
+- **Modal Thêm lịch nhanh Khách vãng lai (`WalkInModal.tsx`):**
+  - Tạo trực tiếp tại quầy lễ tân với nút nổi bật trên `CalendarHeader`.
+  - Hỗ trợ chọn nhanh Chuyên viên, chọn nhiều dịch vụ, giờ bắt đầu linh hoạt.
+  - Tự động cộng dồn thời lượng dịch vụ + buffer nghỉ và tính tổng tiền VND thời gian thực.
+  - Đơn tạo thành công sẽ tự động nhận trạng thái `CHECKED_IN` để vào làm ngay.
+  - Chống trùng lịch (Concurrency Check): Ngăn chặn tạo ca nếu chuyên viên đang trong ca phục vụ khác hoặc giờ nghỉ.
+
+- **Modal Chi tiết & Quản lý Lịch hẹn (`BookingDetailModal.tsx`):**
+  - Hiển thị đầy đủ thông tin: Mã lịch (#XXXXXXXX), Khách hàng (Tên, SĐT kèm liên kết gọi điện nhanh `tel:`), Chuyên viên, Danh sách dịch vụ và Tổng chi phí.
+  - **Chuyển đổi trạng thái 1-click (Quick Status Actions):**
+    - `PENDING` -> `CONFIRMED` (Xác nhận lịch)
+    - `CONFIRMED` / `PENDING` -> `CHECKED_IN` (Khách đã đến)
+    - `CHECKED_IN` -> `COMPLETED` (Hoàn thành ca & thu tiền)
+    - `CONFIRMED` -> `NO_SHOW` (Khách vắng mặt)
+    - Cho phép Hủy lịch (`CANCELLED`) từ các trạng thái chưa hoàn thành.
+  - **Chế độ Chỉnh sửa linh hoạt (Edit Mode - Đổi giờ / Đổi thợ):**
+    - Đổi sang Chuyên viên khác từ danh mục nhân sự.
+    - Đổi ngày hẹn và giờ bắt đầu mới; tự động tính lại giờ kết thúc.
+    - Chạy kiểm tra Overlap bên trong Transaction để bảo đảm chuyên viên mới hoàn toàn rảnh trong khung giờ mới trước khi lưu.
