@@ -103,6 +103,27 @@ export const updateStaffSchedulesSchema = z.object({
 
 export type UpdateStaffSchedulesInput = z.infer<typeof updateStaffSchedulesSchema>;
 
+export const createTimeOffSchema = z
+  .object({
+    staffId: z.string().min(1, "Vui lòng chọn nhân viên"),
+    startDateTime: z
+      .string()
+      .refine((val) => !isNaN(Date.parse(val)), "Thời gian bắt đầu không hợp lệ"),
+    endDateTime: z
+      .string()
+      .refine((val) => !isNaN(Date.parse(val)), "Thời gian kết thúc không hợp lệ"),
+    reason: z.string().max(250, "Lý do tối đa 250 ký tự").optional().nullable(),
+  })
+  .refine(
+    (data) => new Date(data.startDateTime) < new Date(data.endDateTime),
+    {
+      message: "Thời gian kết thúc phải sau thời gian bắt đầu",
+      path: ["endDateTime"],
+    }
+  );
+
+export type CreateTimeOffInput = z.infer<typeof createTimeOffSchema>;
+
 export const updateBookingDetailsSchema = z.object({
   staffId: z.string().optional(),
   startTime: z
