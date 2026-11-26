@@ -232,6 +232,7 @@ Một khung giờ ứng viên $[Start_A, End_A]$ của nhân viên $E$ vào ngà
 | `PUT/DELETE`| `/api/admin/services/:id` | Admin | Cập nhật / Tắt kích hoạt dịch vụ |
 | `GET/POST`| `/api/admin/staff` | Admin | Lấy danh sách / Thêm nhân viên |
 | `GET/PUT` | `/api/admin/schedules` | Admin | Cập nhật ca làm việc 7 ngày của nhân viên |
+| `GET/POST/DELETE` | `/api/admin/time-off` | Admin | Quản lý khung giờ nghỉ phép đột xuất của nhân viên |
 | `GET` | `/api/admin/stats` | Admin | Lấy chỉ số tổng quan: Doanh thu, số lượt, tỷ lệ hủy |
 
 ---
@@ -336,3 +337,22 @@ Một khung giờ ứng viên $[Start_A, End_A]$ của nhân viên $E$ vào ngà
     - Đổi sang Chuyên viên khác từ danh mục nhân sự.
     - Đổi ngày hẹn và giờ bắt đầu mới; tự động tính lại giờ kết thúc.
     - Chạy kiểm tra Overlap bên trong Transaction để bảo đảm chuyên viên mới hoàn toàn rảnh trong khung giờ mới trước khi lưu.
+
+---
+
+## 10. QUẢN LÝ DỊCH VỤ, NHÂN SỰ & CA LÀM VIỆC (TASK 4.3)
+
+- **Trang Quản lý Dịch vụ (`/admin/services`):**
+  - Thống kê nhanh: Tổng dịch vụ, Đang phục vụ, Tạm ngưng, Đơn giá trung bình.
+  - Tìm kiếm theo tên/mô tả và lọc nhanh theo trạng thái (`Tất cả` / `Đang mở` / `Tạm ngưng`).
+  - Modal Thêm/Sửa dịch vụ (`ServiceFormModal.tsx`): Hỗ trợ chỉnh giá (VND), thời lượng thực hiện (`durationMins`), thời gian đệm dọn dẹp (`bufferMins`) kèm xem trước tổng thời gian chiếm dụng (`Slot Occupancy`).
+  - Nút chuyển nhanh trạng thái Bật/Tắt dịch vụ và cơ chế xóa an toàn (tự động Soft-Deactivate nếu đã phát sinh lịch đặt lịch).
+
+- **Trang Quản lý Nhân sự & Ca làm việc (`/admin/staff`):**
+  - **Cột trái (Staff Directory):** Danh sách nhân sự với Avatar, Tên, Chức vụ, SĐT, số ngày làm/tuần, kèm Modal thêm/sửa hồ sơ (`StaffFormModal.tsx`).
+  - **Cột phải (`StaffScheduleEditor.tsx`):**
+    - **Tab 1 — Ca làm việc cố định 7 ngày:** Cấu hình từng ngày (`Thứ Hai` -> `Chủ Nhật`) gồm trạng thái `Làm việc/Nghỉ`, giờ vào ca - tan ca (`startTime`/`endTime`), giờ nghỉ trưa (`breakStart`/`breakEnd`), kèm nút tiện ích *"Áp dụng giờ Thứ Hai cho cả tuần"*.
+    - **Tab 2 — Nghỉ phép đột xuất (`StaffTimeOff`):** Đăng ký và quản lý các khung giờ nghỉ phép đột xuất theo ngày/giờ để Availability Engine tự động khóa slot tương ứng.
+
+- **Điều hướng Quản trị (`AdminNav.tsx`):**
+  - Hỗ trợ highlight tab đang truy cập theo `usePathname()` trên Desktop và thanh cuộn ngang tiện lợi trên Mobile.
