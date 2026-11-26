@@ -1,14 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import {
-  CalendarDays,
-  Scissors,
-  Users,
-  BarChart3,
   ExternalLink,
   Sparkles,
   ShieldCheck,
 } from "lucide-react";
+import { AdminNavDesktop, AdminNavMobile } from "@/components/admin/AdminNav";
 
 export default function AdminLayout({
   children,
@@ -44,36 +41,7 @@ export default function AdminLayout({
               </Link>
 
               {/* Navigation Menu */}
-              <nav className="hidden md:flex items-center gap-1 pl-4 border-l border-slate-200">
-                <Link
-                  href="/admin"
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50/80 transition-colors"
-                >
-                  <CalendarDays className="w-4 h-4 text-indigo-600" />
-                  Lịch biểu (Grid)
-                </Link>
-                <Link
-                  href="/admin/services"
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors"
-                >
-                  <Scissors className="w-4 h-4 text-slate-500" />
-                  Dịch vụ
-                </Link>
-                <Link
-                  href="/admin/staff"
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors"
-                >
-                  <Users className="w-4 h-4 text-slate-500" />
-                  Nhân sự & Ca
-                </Link>
-                <Link
-                  href="/admin/stats"
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors"
-                >
-                  <BarChart3 className="w-4 h-4 text-slate-500" />
-                  Thống kê
-                </Link>
-              </nav>
+              <AdminNavDesktop />
             </div>
 
             {/* Right actions */}
@@ -88,6 +56,7 @@ export default function AdminLayout({
               </Link>
             </div>
           </div>
+          <AdminNavMobile />
         </div>
       </header>
 
