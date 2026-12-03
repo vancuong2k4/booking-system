@@ -356,3 +356,18 @@ Một khung giờ ứng viên $[Start_A, End_A]$ của nhân viên $E$ vào ngà
 
 - **Điều hướng Quản trị (`AdminNav.tsx`):**
   - Hỗ trợ highlight tab đang truy cập theo `usePathname()` trên Desktop và thanh cuộn ngang tiện lợi trên Mobile.
+
+---
+
+## 11. DASHBOARD TỔNG QUAN & THỐNG KÊ HIỆU SUẤT (TASK 5.1)
+
+- **Backend Aggregation Engine (`src/lib/stats-service.ts` & `GET /api/admin/stats`):**
+  - Hỗ trợ phân tích linh hoạt theo khung thời gian: `today`, `week`, `month`, `all`.
+  - Tính toán song song **Doanh thu trong ngày** và **Doanh thu trong tuần** cho bảng so sánh nhanh.
+  - Tổng hợp các chỉ số cốt lõi: Tổng doanh thu thực (`COMPLETED`), Doanh thu dự kiến, Giá trị trung bình mỗi ca (AOV), Tỷ lệ hoàn thành, Tỷ lệ hủy (`CANCELLED`) và Tỷ lệ vắng mặt (`NO_SHOW`).
+  - Sinh chuỗi dữ liệu biểu đồ cột 7 ngày (`dailyChart`), bảng xếp hạng hiệu suất từng nhân viên (`staffPerformance`) và Top dịch vụ phổ biến (`topServices`).
+
+- **Giao diện Dashboard (`/admin/stats`):**
+  - **`StatsOverviewCards.tsx`:** Hai thẻ nổi bật so sánh Doanh thu Ngày & Tuần + 4 thẻ KPI chi tiết theo kỳ lọc.
+  - **`RevenueChart.tsx`:** Biểu đồ cột tương tác 7 ngày (so sánh Thực thu vs Dự kiến kèm Tooltip hover chi tiết từng ngày) và thanh phân bổ cơ cấu trạng thái lịch hẹn.
+  - **`StaffPerformanceTable.tsx`:** Bảng xếp hạng nhân viên (Huy chương Top 1-3, Số ca hoàn thành, Tổng giờ phục vụ, Thanh tiến độ tỷ lệ hoàn thành, Số ca hủy/vắng, Doanh thu & % tỷ trọng) kèm danh sách Top Dịch vụ được đặt nhiều nhất.
