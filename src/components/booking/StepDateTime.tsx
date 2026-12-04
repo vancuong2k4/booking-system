@@ -5,6 +5,7 @@ import { AvailableSlot } from "@/types/booking";
 import { addDays, format, isSameDay } from "date-fns";
 import { vi } from "date-fns/locale";
 import { Calendar, Clock, Sun, Sunset, Moon, AlertCircle, Loader2 } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface StepDateTimeProps {
   selectedServiceIds: string[];
@@ -23,6 +24,7 @@ export default function StepDateTime({
   onSelectDate,
   onSelectSlot,
 }: StepDateTimeProps) {
+  const toast = useToast();
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -59,7 +61,9 @@ export default function StepDateTime({
         }
       } catch (err: unknown) {
         if (isMounted) {
-          setErrorMessage(err instanceof Error ? err.message : "Đã có lỗi xảy ra");
+          const msg = err instanceof Error ? err.message : "Đã có lỗi xảy ra";
+          setErrorMessage(msg);
+          toast.error(msg, "Lỗi tải khung giờ");
           setSlots([]);
         }
       } finally {
@@ -74,7 +78,7 @@ export default function StepDateTime({
     return () => {
       isMounted = false;
     };
-  }, [selectedDate, selectedServiceIds, selectedStaffId]);
+  }, [selectedDate, selectedServiceIds, selectedStaffId, toast]);
 
   // Group slots into Morning (< 12:00), Afternoon (12:00 - 17:00), Evening (>= 17:00)
   const morningSlots = slots.filter((s) => {
@@ -110,7 +114,7 @@ export default function StepDateTime({
           <span>Chọn ngày hẹn</span>
         </div>
 
-        <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
+        <div className="flex gap-2.5 overflow-x-auto pb-2 no-scrollbar">
           {next14Days.map((date, idx) => {
             const isSelected = isSameDay(date, selectedDate);
             const isToday = idx === 0;

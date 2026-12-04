@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Business, Service, Staff } from "@prisma/client";
 import { AvailableSlot } from "@/types/booking";
@@ -9,7 +10,8 @@ import StepStaff from "./StepStaff";
 import StepDateTime from "./StepDateTime";
 import StepConfirmation from "./StepConfirmation";
 import BookingSummary from "./BookingSummary";
-import { Check, Sparkles, AlertCircle } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
+import { Check, Sparkles, AlertCircle, Search } from "lucide-react";
 
 interface BookingWizardProps {
   business: Business | null;
@@ -30,6 +32,7 @@ export default function BookingWizard({
   staffList,
 }: BookingWizardProps) {
   const router = useRouter();
+  const toast = useToast();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
@@ -105,14 +108,16 @@ export default function BookingWizard({
         throw new Error(json.message || "Đặt lịch không thành công.");
       }
 
+      toast.success("Đặt lịch thành công! Đang mở phiếu xác nhận...", "Hoàn tất đặt lịch");
       // Navigate to success page
       router.push(`/booking-success?id=${json.data.id}`);
     } catch (err: unknown) {
-      setSubmissionError(
+      const msg =
         err instanceof Error
           ? err.message
-          : "Đã có lỗi xảy ra trong quá trình đặt lịch. Vui lòng thử lại!"
-      );
+          : "Đã có lỗi xảy ra trong quá trình đặt lịch. Vui lòng thử lại!";
+      setSubmissionError(msg);
+      toast.error(msg, "Đặt lịch thất bại");
     } finally {
       setIsSubmitting(false);
     }
@@ -125,30 +130,41 @@ export default function BookingWizard({
   const selectedStaff = staffList.find((st) => st.id === selectedStaffId) || null;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-36">
+    <div className="min-h-screen bg-slate-50/50 pb-44 sm:pb-36">
       {/* Top Salon Header */}
       <header className="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-600/30">
-              <Sparkles className="w-5 h-5" />
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-600/30 shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight">
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-lg font-black text-slate-900 tracking-tight leading-tight truncate">
                 {business?.name || "Booking System"}
               </h1>
-              <p className="text-xs text-slate-500 font-medium">
-                Mở cửa: {business?.openTime || "08:30"} - {business?.closeTime || "20:00"} hàng ngày
+              <p className="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+                Mở cửa: {business?.openTime || "08:30"} - {business?.closeTime || "20:00"}
               </p>
             </div>
           </div>
 
-          <a
-            href="/admin"
-            className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-colors"
-          >
-            Dành cho Quản trị
-          </a>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/booking-success"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/60 text-indigo-700 hover:bg-indigo-100 transition-colors"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Tra cứu lịch</span>
+              <span className="sm:hidden">Tra cứu</span>
+            </Link>
+            <Link
+              href="/admin"
+              className="text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-colors"
+            >
+              <span className="hidden sm:inline">Dành cho Quản trị</span>
+              <span className="sm:hidden">Quản trị</span>
+            </Link>
+          </div>
         </div>
       </header>
 

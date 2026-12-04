@@ -20,6 +20,7 @@ import {
   ChevronRight,
   Loader2,
 } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -112,6 +113,7 @@ function shortenId(id: string) {
 function BookingCard({ booking }: { booking: BookingDetail }) {
   const [copied, setCopied] = useState(false);
   const router = useRouter();
+  const toast = useToast();
 
   const statusCfg = STATUS_CONFIG[booking.status] ?? STATUS_CONFIG.PENDING;
   const startDate = new Date(booking.startTime);
@@ -121,6 +123,7 @@ function BookingCard({ booking }: { booking: BookingDetail }) {
   const copyId = async () => {
     await navigator.clipboard.writeText(booking.id);
     setCopied(true);
+    toast.success(`Đã sao chép mã #${shortenId(booking.id)}`, "Đã sao chép");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -312,6 +315,7 @@ function CancelSection({
   currentStatus: string;
   onCancelled: () => void;
 }) {
+  const toast = useToast();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -323,7 +327,9 @@ function CancelSection({
 
   const handleCancel = async () => {
     if (!phone.trim()) {
-      setError("Vui lòng nhập số điện thoại để xác thực.");
+      const msg = "Vui lòng nhập số điện thoại để xác thực.";
+      setError(msg);
+      toast.warning(msg);
       return;
     }
 
@@ -344,11 +350,13 @@ function CancelSection({
       }
 
       setSuccess(true);
-      setTimeout(onCancelled, 1500);
+      toast.success("Lịch hẹn đã được hủy thành công!", "Đã hủy lịch");
+      setTimeout(onCancelled, 1200);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi khi hủy lịch hẹn."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi khi hủy lịch hẹn.";
+      setError(msg);
+      toast.error(msg, "Không thể hủy lịch");
     } finally {
       setLoading(false);
     }
@@ -425,6 +433,7 @@ function CancelSection({
 
 function LookupSection() {
   const router = useRouter();
+  const toast = useToast();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<BookingDetail[] | null>(null);
@@ -433,7 +442,9 @@ function LookupSection() {
   const handleSearch = async () => {
     const cleaned = phone.trim();
     if (!cleaned || !/^0\d{9}$/.test(cleaned)) {
-      setError("Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số).");
+      const msg = "Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số).";
+      setError(msg);
+      toast.warning(msg);
       return;
     }
 
@@ -453,12 +464,15 @@ function LookupSection() {
 
       setResults(json.data as BookingDetail[]);
       if (json.data.length === 0) {
-        setError("Không tìm thấy lịch hẹn nào với số điện thoại này.");
+        const msg = "Không tìm thấy lịch hẹn nào với số điện thoại này.";
+        setError(msg);
+        toast.info(msg);
       }
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi khi tra cứu lịch hẹn."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi khi tra cứu lịch hẹn.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
