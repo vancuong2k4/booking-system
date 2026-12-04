@@ -371,3 +371,18 @@ Một khung giờ ứng viên $[Start_A, End_A]$ của nhân viên $E$ vào ngà
   - **`StatsOverviewCards.tsx`:** Hai thẻ nổi bật so sánh Doanh thu Ngày & Tuần + 4 thẻ KPI chi tiết theo kỳ lọc.
   - **`RevenueChart.tsx`:** Biểu đồ cột tương tác 7 ngày (so sánh Thực thu vs Dự kiến kèm Tooltip hover chi tiết từng ngày) và thanh phân bổ cơ cấu trạng thái lịch hẹn.
   - **`StaffPerformanceTable.tsx`:** Bảng xếp hạng nhân viên (Huy chương Top 1-3, Số ca hoàn thành, Tổng giờ phục vụ, Thanh tiến độ tỷ lệ hoàn thành, Số ca hủy/vắng, Doanh thu & % tỷ trọng) kèm danh sách Top Dịch vụ được đặt nhiều nhất.
+
+---
+
+## 12. TOAST NOTIFICATIONS & TỐI ƯU MOBILE RESPONSIVE (TASK 5.2)
+
+- **Hệ thống Thông báo Toàn cục (`src/components/ui/ToastProvider.tsx`):**
+  - Tích hợp React Context + Toast Viewport ở góc trên cùng (Top-right Desktop / Top Full-width Mobile) để không che khuất thanh Sticky Footer trên Mobile.
+  - Hỗ trợ 4 trạng thái trực quan: `success`, `error`, `warning`, `info` với tự động ẩn và nút đóng chủ động.
+  - Phủ sóng toàn bộ hành động người dùng: Đặt lịch & bắt lỗi xung đột 409, Sao chép mã lịch, Tra cứu/Hủy lịch, Walk-in, Chuyển trạng thái, Đổi thợ/đổi giờ, CRUD Dịch vụ, Lưu Ca làm việc 7 ngày và Nghỉ phép.
+
+- **Tối ưu Trải nghiệm Mobile & UI/UX:**
+  - **Trang chủ Khách hàng (`BookingWizard.tsx` & `StepDateTime.tsx`):** Bổ sung nút truy cập nhanh `"Tra cứu lịch"` ngay trên Header; tối ưu padding đáy chống che lấp nút; thêm lớp `.no-scrollbar` cho thanh cuộn ngang.
+  - **Calendar Grid (`CalendarGrid.tsx`):** Cố định cột mốc giờ bên trái (`sticky left-0`) khi vuốt ngang qua các cột nhân viên trên màn hình điện thoại.
+  - **Bảng dữ liệu Admin (`services/page.tsx` & `StaffPerformanceTable.tsx`):** Tự động chuyển sang giao diện thẻ (Mobile Cards `md:hidden`) thay cho bảng ngang chật hẹp trên điện thoại.
+  - **Trang 404 tùy biến (`src/app/not-found.tsx`):** Điều hướng thân thiện về Đặt lịch hoặc Tra cứu lịch.

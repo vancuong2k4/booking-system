@@ -131,6 +131,18 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to experience the booking flow.
 
+- **Client Booking Wizard:** `/`
+- **Booking Confirmation & Phone Lookup:** `/booking-success`
+- **Admin Calendar Grid & Operations:** `/admin`
+- **Service Catalog Management:** `/admin/services`
+- **Staff & 7-Day Shift Schedules:** `/admin/staff`
+- **Analytics & Revenue Dashboard:** `/admin/stats`
+
+### 6. Run Test Suite
+```bash
+pnpm test
+```
+
 ---
 
 ## 📡 Core API Overview
