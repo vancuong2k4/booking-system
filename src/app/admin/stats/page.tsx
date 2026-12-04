@@ -6,6 +6,7 @@ import StatsOverviewCards from "@/components/admin/StatsOverviewCards";
 import RevenueChart from "@/components/admin/RevenueChart";
 import StaffPerformanceTable from "@/components/admin/StaffPerformanceTable";
 import { BarChart3, RotateCw, AlertCircle } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 const PERIOD_TABS: { id: StatsPeriod; label: string }[] = [
   { id: "today", label: "Hôm nay" },
@@ -15,6 +16,7 @@ const PERIOD_TABS: { id: StatsPeriod; label: string }[] = [
 ];
 
 export default function AdminStatsPage() {
+  const toast = useToast();
   const [period, setPeriod] = useState<StatsPeriod>("week");
   const [stats, setStats] = useState<AdminDashboardStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -31,13 +33,14 @@ export default function AdminStatsPage() {
       }
       setStats(json.data);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi khi tải báo cáo."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi khi tải báo cáo.";
+      setError(msg);
+      toast.error(msg, "Lỗi tải báo cáo");
     } finally {
       setIsLoading(false);
     }
-  }, [period]);
+  }, [period, toast]);
 
   useEffect(() => {
     fetchStats();
