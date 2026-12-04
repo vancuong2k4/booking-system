@@ -11,21 +11,21 @@ import {
   Trash2,
   Phone,
   AlertCircle,
-  CheckCircle2,
   UserCheck,
   CalendarDays,
 } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 type StaffWithSchedules = Staff & {
   schedules?: StaffSchedule[];
 };
 
 export default function AdminStaffPage() {
+  const toast = useToast();
   const [staffList, setStaffList] = useState<StaffWithSchedules[]>([]);
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,11 +61,6 @@ export default function AdminStaffPage() {
     fetchStaff();
   }, [fetchStaff]);
 
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3500);
-  };
-
   const handleDeleteStaff = async (
     e: React.MouseEvent,
     staffMember: Staff
@@ -87,10 +82,12 @@ export default function AdminStaffPage() {
       if (!res.ok || !json.success) {
         throw new Error(json.message || "Không thể xóa nhân viên.");
       }
-      showToast(json.message || "Đã xóa nhân viên!");
+      toast.success(json.message || "Đã xóa nhân viên!");
       fetchStaff();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Lỗi khi xóa nhân viên.");
+      const msg = err instanceof Error ? err.message : "Lỗi khi xóa nhân viên.";
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -124,14 +121,7 @@ export default function AdminStaffPage() {
         </button>
       </div>
 
-      {/* Banners */}
-      {toastMsg && (
-        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2.5 text-xs font-bold">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
-
+      {/* Error banner */}
       {error && (
         <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2.5 text-xs font-bold">
           <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
@@ -271,7 +261,7 @@ export default function AdminStaffPage() {
         staff={editingStaff}
         onClose={() => setIsModalOpen(false)}
         onSuccess={() => {
-          showToast(
+          toast.success(
             editingStaff
               ? "Đã cập nhật hồ sơ nhân viên!"
               : "Đã thêm nhân viên mới thành công!"

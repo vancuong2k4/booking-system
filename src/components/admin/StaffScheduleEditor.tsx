@@ -9,13 +9,13 @@ import {
   Copy,
   Save,
   Loader2,
-  CheckCircle2,
   AlertCircle,
   CalendarOff,
   Plus,
   Trash2,
   CalendarDays,
 } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface StaffScheduleEditorProps {
   staff: Staff & { schedules?: StaffSchedule[] };
@@ -61,6 +61,7 @@ export default function StaffScheduleEditor({
   staff,
   onSaved,
 }: StaffScheduleEditorProps) {
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<"weekly" | "timeoff">("weekly");
 
   // Weekly Schedule State
@@ -82,13 +83,11 @@ export default function StaffScheduleEditor({
 
   // Feedback
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Reset schedule rows when selected staff changes
   useEffect(() => {
     setDays(buildInitialScheduleMap(staff.schedules));
     setError(null);
-    setSuccessMsg(null);
   }, [staff]);
 
   // Fetch time-offs for this staff
@@ -110,11 +109,6 @@ export default function StaffScheduleEditor({
   useEffect(() => {
     fetchTimeOffs();
   }, [fetchTimeOffs]);
-
-  const showSuccess = (msg: string) => {
-    setSuccessMsg(msg);
-    setTimeout(() => setSuccessMsg(null), 3500);
-  };
 
   const updateDay = (
     dayOfWeek: number,
@@ -141,7 +135,7 @@ export default function StaffScheduleEditor({
           : d
       )
     );
-    showSuccess("Đã sao chép khung giờ Thứ Hai cho tất cả các ngày làm việc!");
+    toast.info("Đã sao chép khung giờ Thứ Hai cho tất cả các ngày làm việc!");
   };
 
   const handleSaveSchedules = async () => {
@@ -153,28 +147,34 @@ export default function StaffScheduleEditor({
       if (d.startTime >= d.endTime) {
         const label =
           ORDERED_DAYS.find((x) => x.dayOfWeek === d.dayOfWeek)?.label || "";
-        setError(`${label}: Giờ vào ca phải nhỏ hơn giờ tan ca.`);
+        const msg = `${label}: Giờ vào ca phải nhỏ hơn giờ tan ca.`;
+        setError(msg);
+        toast.warning(msg);
         return;
       }
       if ((d.breakStart && !d.breakEnd) || (!d.breakStart && d.breakEnd)) {
         const label =
           ORDERED_DAYS.find((x) => x.dayOfWeek === d.dayOfWeek)?.label || "";
-        setError(
-          `${label}: Vui lòng nhập đầy đủ cả giờ bắt đầu và kết thúc nghỉ trưa (hoặc xóa cả hai).`
-        );
+        const msg = `${label}: Vui lòng nhập đầy đủ cả giờ bắt đầu và kết thúc nghỉ trưa (hoặc xóa cả hai).`;
+        setError(msg);
+        toast.warning(msg);
         return;
       }
       if (d.breakStart && d.breakEnd) {
         if (d.breakStart >= d.breakEnd) {
           const label =
             ORDERED_DAYS.find((x) => x.dayOfWeek === d.dayOfWeek)?.label || "";
-          setError(`${label}: Giờ nghỉ trưa không hợp lệ.`);
+          const msg = `${label}: Giờ nghỉ trưa không hợp lệ.`;
+          setError(msg);
+          toast.warning(msg);
           return;
         }
         if (d.breakStart < d.startTime || d.breakEnd > d.endTime) {
           const label =
             ORDERED_DAYS.find((x) => x.dayOfWeek === d.dayOfWeek)?.label || "";
-          setError(`${label}: Giờ nghỉ trưa phải nằm trong khoảng giờ làm việc.`);
+          const msg = `${label}: Giờ nghỉ trưa phải nằm trong khoảng giờ làm việc.`;
+          setError(msg);
+          toast.warning(msg);
           return;
         }
       }
@@ -205,12 +205,13 @@ export default function StaffScheduleEditor({
         throw new Error(json.message || "Không thể lưu lịch làm việc.");
       }
 
-      showSuccess(`Đã lưu ca làm việc 7 ngày cho ${staff.name}!`);
+      toast.success(`Đã lưu ca làm việc 7 ngày cho ${staff.name}!`);
       onSaved?.();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi khi lưu lịch làm việc."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi khi lưu lịch làm việc.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSavingSchedule(false);
     }
@@ -221,7 +222,9 @@ export default function StaffScheduleEditor({
     setError(null);
 
     if (!offDate || !offStart || !offEnd) {
-      setError("Vui lòng chọn đầy đủ ngày và khung giờ nghỉ.");
+      const msg = "Vui lòng chọn đầy đủ ngày và khung giờ nghỉ.";
+      setError(msg);
+      toast.warning(msg);
       return;
     }
 
@@ -229,7 +232,9 @@ export default function StaffScheduleEditor({
     const endDateTime = new Date(`${offDate}T${offEnd}:00`);
 
     if (startDateTime >= endDateTime) {
-      setError("Giờ kết thúc nghỉ phải sau giờ bắt đầu.");
+      const msg = "Giờ kết thúc nghỉ phải sau giờ bắt đầu.";
+      setError(msg);
+      toast.warning(msg);
       return;
     }
 
@@ -252,12 +257,13 @@ export default function StaffScheduleEditor({
       }
 
       setOffReason("");
-      showSuccess("Đã đăng ký lịch nghỉ phép thành công!");
+      toast.success("Đã đăng ký lịch nghỉ phép thành công!");
       fetchTimeOffs();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi khi tạo nghỉ phép."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi khi tạo nghỉ phép.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsAddingTimeOff(false);
     }
@@ -272,12 +278,13 @@ export default function StaffScheduleEditor({
       if (!res.ok || !json.success) {
         throw new Error(json.message || "Không thể xóa đơn nghỉ phép.");
       }
-      showSuccess("Đã xóa đơn nghỉ phép!");
+      toast.success("Đã xóa đơn nghỉ phép!");
       fetchTimeOffs();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Lỗi khi xóa đơn nghỉ phép."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Lỗi khi xóa đơn nghỉ phép.";
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -345,21 +352,15 @@ export default function StaffScheduleEditor({
         </div>
       </div>
 
-      {/* Banners */}
-      <div className="px-5 pt-4 space-y-2">
-        {successMsg && (
-          <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2 text-xs font-bold">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{successMsg}</span>
-          </div>
-        )}
-        {error && (
+      {/* Error Banner */}
+      {error && (
+        <div className="px-5 pt-4">
           <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2 text-xs font-bold">
             <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
             <span>{error}</span>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* TAB 1: WEEKLY SCHEDULE EDITOR */}
       {activeTab === "weekly" && (

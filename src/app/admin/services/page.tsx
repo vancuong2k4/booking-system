@@ -18,12 +18,13 @@ import {
   Layers,
 } from "lucide-react";
 import { formatVND, formatDuration } from "@/lib/utils";
+import { useToast } from "@/components/ui/ToastProvider";
 
 export default function AdminServicesPage() {
+  const toast = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
@@ -56,11 +57,6 @@ export default function AdminServicesPage() {
     fetchServices();
   }, [fetchServices]);
 
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3500);
-  };
-
   // Toggle active status directly
   const handleToggleActive = async (service: Service) => {
     try {
@@ -73,16 +69,17 @@ export default function AdminServicesPage() {
       if (!res.ok || !json.success) {
         throw new Error(json.message || "Không thể cập nhật trạng thái.");
       }
-      showToast(
+      toast.success(
         !service.isActive
           ? `Đã kích hoạt lại dịch vụ "${service.name}"`
           : `Đã tạm ngưng dịch vụ "${service.name}"`
       );
       fetchServices();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Lỗi cập nhật trạng thái."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Lỗi cập nhật trạng thái.";
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -104,10 +101,12 @@ export default function AdminServicesPage() {
       if (!res.ok || !json.success) {
         throw new Error(json.message || "Không thể xóa dịch vụ.");
       }
-      showToast(json.message || "Đã xóa dịch vụ!");
+      toast.success(json.message || "Đã xóa dịch vụ!");
       fetchServices();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Lỗi khi xóa dịch vụ.");
+      const msg = err instanceof Error ? err.message : "Lỗi khi xóa dịch vụ.";
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -215,14 +214,7 @@ export default function AdminServicesPage() {
         </div>
       </div>
 
-      {/* Feedback banners */}
-      {toastMsg && (
-        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2.5 text-xs font-bold shadow-xs">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
-
+      {/* Error banner */}
       {error && (
         <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2.5 text-xs font-bold">
           <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
@@ -286,95 +278,175 @@ export default function AdminServicesPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3.5 px-5">Dịch vụ</th>
-                  <th className="py-3.5 px-4">Đơn giá</th>
-                  <th className="py-3.5 px-4">Thời lượng</th>
-                  <th className="py-3.5 px-4">Buffer dọn dẹp</th>
-                  <th className="py-3.5 px-4">Trạng thái</th>
-                  <th className="py-3.5 px-5 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {filteredServices.map((service) => (
-                  <tr
-                    key={service.id}
-                    className={`hover:bg-slate-50/70 transition-colors ${
-                      !service.isActive ? "opacity-65 bg-slate-50/40" : ""
-                    }`}
-                  >
-                    <td className="py-3.5 px-5 max-w-xs">
-                      <p className="font-bold text-slate-900 text-sm">
+          <>
+            {/* Mobile Card View (< md) */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredServices.map((service) => (
+                <div
+                  key={service.id}
+                  className={`p-4 space-y-3 ${
+                    !service.isActive ? "opacity-65 bg-slate-50/50" : ""
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-slate-900 text-sm">
                         {service.name}
-                      </p>
+                      </h3>
                       {service.description && (
-                        <p className="text-slate-500 text-[11px] line-clamp-1 mt-0.5">
+                        <p className="text-slate-500 text-xs line-clamp-2 mt-0.5">
                           {service.description}
                         </p>
                       )}
-                    </td>
-                    <td className="py-3.5 px-4 font-black text-indigo-700 text-sm whitespace-nowrap">
+                    </div>
+                    <span className="font-black text-indigo-700 text-sm whitespace-nowrap">
                       {formatVND(service.price)}
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">
-                        <Clock className="w-3.5 h-3.5 text-slate-500" />
-                        {formatDuration(service.durationMins)}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/70 font-bold">
-                        <Sparkles className="w-3 h-3 text-amber-500" />+
-                        {service.bufferMins} phút
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <button
-                        onClick={() => handleToggleActive(service)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold text-[11px] border transition-colors ${
-                          service.isActive
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                            : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold">
+                      <Clock className="w-3 h-3 text-slate-500" />
+                      {formatDuration(service.durationMins)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/70 font-bold">
+                      <Sparkles className="w-3 h-3 text-amber-500" />+
+                      {service.bufferMins}p buffer
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      onClick={() => handleToggleActive(service)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold text-[11px] border transition-colors ${
+                        service.isActive
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-slate-100 text-slate-600 border-slate-200"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          service.isActive ? "bg-emerald-500" : "bg-slate-400"
                         }`}
-                        title="Bấm để bật/tắt dịch vụ"
+                      />
+                      {service.isActive ? "Đang hoạt động" : "Tạm ngưng"}
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => {
+                          setEditingService(service);
+                          setIsModalOpen(true);
+                        }}
+                        className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-indigo-600"
+                        title="Chỉnh sửa"
                       >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            service.isActive ? "bg-emerald-500" : "bg-slate-400"
-                          }`}
-                        />
-                        {service.isActive ? "Đang hoạt động" : "Tạm ngưng"}
+                        <Edit3 className="w-4 h-4" />
                       </button>
-                    </td>
-                    <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          onClick={() => {
-                            setEditingService(service);
-                            setIsModalOpen(true);
-                          }}
-                          className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50/50 transition-colors"
-                          title="Chỉnh sửa"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(service)}
-                          className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 transition-colors"
-                          title="Xóa hoặc Ngưng hoạt động"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
+                      <button
+                        onClick={() => handleDelete(service)}
+                        className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600"
+                        title="Xóa"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <th className="py-3.5 px-5">Dịch vụ</th>
+                    <th className="py-3.5 px-4">Đơn giá</th>
+                    <th className="py-3.5 px-4">Thời lượng</th>
+                    <th className="py-3.5 px-4">Buffer dọn dẹp</th>
+                    <th className="py-3.5 px-4">Trạng thái</th>
+                    <th className="py-3.5 px-5 text-right">Thao tác</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs">
+                  {filteredServices.map((service) => (
+                    <tr
+                      key={service.id}
+                      className={`hover:bg-slate-50/70 transition-colors ${
+                        !service.isActive ? "opacity-65 bg-slate-50/40" : ""
+                      }`}
+                    >
+                      <td className="py-3.5 px-5 max-w-xs">
+                        <p className="font-bold text-slate-900 text-sm">
+                          {service.name}
+                        </p>
+                        {service.description && (
+                          <p className="text-slate-500 text-[11px] line-clamp-1 mt-0.5">
+                            {service.description}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 font-black text-indigo-700 text-sm whitespace-nowrap">
+                        {formatVND(service.price)}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">
+                          <Clock className="w-3.5 h-3.5 text-slate-500" />
+                          {formatDuration(service.durationMins)}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/70 font-bold">
+                          <Sparkles className="w-3 h-3 text-amber-500" />+
+                          {service.bufferMins} phút
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <button
+                          onClick={() => handleToggleActive(service)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold text-[11px] border transition-colors ${
+                            service.isActive
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                              : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                          }`}
+                          title="Bấm để bật/tắt dịch vụ"
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              service.isActive ? "bg-emerald-500" : "bg-slate-400"
+                            }`}
+                          />
+                          {service.isActive ? "Đang hoạt động" : "Tạm ngưng"}
+                        </button>
+                      </td>
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => {
+                              setEditingService(service);
+                              setIsModalOpen(true);
+                            }}
+                            className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50/50 transition-colors"
+                            title="Chỉnh sửa"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(service)}
+                            className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 transition-colors"
+                            title="Xóa hoặc Ngưng hoạt động"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
@@ -384,7 +456,7 @@ export default function AdminServicesPage() {
         service={editingService}
         onClose={() => setIsModalOpen(false)}
         onSuccess={() => {
-          showToast(
+          toast.success(
             editingService
               ? "Đã cập nhật dịch vụ thành công!"
               : "Đã tạo dịch vụ mới thành công!"
