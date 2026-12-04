@@ -16,6 +16,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 import { formatVND, formatDuration } from "@/lib/utils";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface WalkInModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export default function WalkInModal({
   staffList,
   selectedDate,
 }: WalkInModalProps) {
+  const toast = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [loadingServices, setLoadingServices] = useState(false);
 
@@ -143,12 +145,17 @@ export default function WalkInModal({
         );
       }
 
+      toast.success(
+        `Đã tạo lịch Walk-in cho "${payload.customerName}" (Check-in)`,
+        "Thêm khách thành công"
+      );
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi xảy ra khi tạo lịch."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi xảy ra khi tạo lịch.";
+      setError(msg);
+      toast.error(msg, "Không thể tạo Walk-in");
     } finally {
       setIsSubmitting(false);
     }

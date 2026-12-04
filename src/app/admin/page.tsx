@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { format } from "date-fns";
-import { Staff } from "@prisma/client";
 import CalendarMetrics, {
   BookingSummaryStats,
 } from "@/components/admin/CalendarMetrics";
@@ -14,8 +13,10 @@ import CalendarGrid, {
 import WalkInModal from "@/components/admin/WalkInModal";
 import BookingDetailModal from "@/components/admin/BookingDetailModal";
 import { AlertCircle, Calendar } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 export default function AdminCalendarPage() {
+  const toast = useToast();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [staffList, setStaffList] = useState<StaffWithSchedules[]>([]);
   const [bookings, setBookings] = useState<AdminBookingWithRelations[]>([]);
@@ -69,13 +70,14 @@ export default function AdminCalendarPage() {
       setBookings(json.data || []);
       setSummary(json.summary || null);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi xảy ra khi tải dữ liệu."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi xảy ra khi tải dữ liệu.";
+      setError(msg);
+      toast.error(msg, "Lỗi tải lịch biểu");
     } finally {
       setIsLoading(false);
     }
-  }, [selectedDate, selectedStaffId, selectedStatus]);
+  }, [selectedDate, selectedStaffId, selectedStatus, toast]);
 
   useEffect(() => {
     fetchBookings();

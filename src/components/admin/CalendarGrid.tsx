@@ -182,13 +182,15 @@ export default function CalendarGrid({
       {/* Scrollable Container with horizontal & vertical sync */}
       <div className="overflow-x-auto relative">
         <div
-          className="min-w-[800px]"
-          style={{ width: `${Math.max(100, (staffList.length + 1) * 260)}px` }}
+          className="w-full"
+          style={{
+            minWidth: `${64 + Math.max(staffList.length, 1) * 240}px`,
+          }}
         >
           {/* Header Row: Staff columns */}
           <div className="flex border-b border-slate-200/80 bg-slate-50/90 sticky top-0 z-20">
-            {/* Time label placeholder */}
-            <div className="w-20 shrink-0 border-r border-slate-200/80 p-4 flex flex-col justify-end text-slate-400 font-bold text-[11px] uppercase tracking-wider text-center">
+            {/* Time label placeholder (sticky left on mobile horizontal swipe) */}
+            <div className="w-16 sm:w-20 shrink-0 border-r border-slate-200/80 p-3 sm:p-4 flex flex-col justify-end text-slate-400 font-bold text-[11px] uppercase tracking-wider text-center sticky left-0 z-30 bg-slate-50">
               Giờ
             </div>
 
@@ -250,8 +252,8 @@ export default function CalendarGrid({
             className="flex relative"
             style={{ height: `${totalGridHeight}px` }}
           >
-            {/* Time labels column */}
-            <div className="w-20 shrink-0 border-r border-slate-200/80 relative bg-slate-50/40 select-none">
+            {/* Time labels column (sticky left on horizontal scroll) */}
+            <div className="w-16 sm:w-20 shrink-0 border-r border-slate-200/80 relative bg-slate-50/95 backdrop-blur-xs select-none sticky left-0 z-20">
               {timeSlots.map((slot) => {
                 const top = (slot.minutes - gridStartMins) * PX_PER_MIN;
                 return (

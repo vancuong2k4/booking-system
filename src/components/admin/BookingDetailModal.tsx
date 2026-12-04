@@ -23,6 +23,7 @@ import {
   Coffee,
 } from "lucide-react";
 import { formatVND, formatDuration } from "@/lib/utils";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface BookingDetailModalProps {
   isOpen: boolean;
@@ -81,6 +82,7 @@ export default function BookingDetailModal({
   onClose,
   onSuccess,
 }: BookingDetailModalProps) {
+  const toast = useToast();
   // Edit mode states
   const [isEditMode, setIsEditMode] = useState(false);
   const [editStaffId, setEditStaffId] = useState("");
@@ -125,12 +127,18 @@ export default function BookingDetailModal({
       if (!res.ok || !json.success) {
         throw new Error(json.message || "Không thể cập nhật trạng thái.");
       }
+      const statusLabel = STATUS_CONFIG[newStatus]?.label || newStatus;
+      toast.success(
+        `Đã chuyển lịch #${booking.id.substring(0, 8).toUpperCase()} sang "${statusLabel}"`,
+        "Cập nhật trạng thái"
+      );
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Lỗi khi cập nhật trạng thái."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Lỗi khi cập nhật trạng thái.";
+      setError(msg);
+      toast.error(msg, "Cập nhật thất bại");
     } finally {
       setLoadingAction(null);
     }
@@ -164,13 +172,18 @@ export default function BookingDetailModal({
         );
       }
 
+      toast.success(
+        `Đã lưu thay đổi cho lịch #${booking.id.substring(0, 8).toUpperCase()}`,
+        "Đổi lịch thành công"
+      );
       onSuccess();
       setIsEditMode(false);
       onClose();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Đã có lỗi khi lưu thay đổi."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Đã có lỗi khi lưu thay đổi.";
+      setError(msg);
+      toast.error(msg, "Không thể đổi lịch");
     } finally {
       setLoadingAction(null);
     }
